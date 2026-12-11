@@ -1,0 +1,437 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>Gold Sharp Entry V3</title>
+<link rel="manifest" href="/manifest.json">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:#f4f6fb;font-family:Arial,sans-serif;padding:16px}
+.container{max-width:850px;margin:auto}
+header{text-align:center;padding:15px 0}
+h1{margin:0;color:#f5bd45;font-size:25px}
+.subtitle{color:#8491a7;font-size:12px;margin-top:7px}
+.card{background:#111a2a;border:1px solid #26344b;border-radius:15px;padding:16px;margin:13px 0}
+.section-title{color:#f5bd45;font-size:15px;font-weight:bold;margin-bottom:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#0a1220;padding:12px;border-radius:10px;min-width:0}
+.stat small{display:block;color:#8795aa;font-size:11px}
+.stat strong{display:block;margin-top:7px;font-size:15px;overflow-wrap:anywhere}
+.buy{color:#21d69b!important}
+.sell{color:#ff6474!important}
+.wait{color:#f5bd45!important}
+.good{color:#21d69b}
+.error{color:#ff6474}
+.signal-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.signal-type{font-size:27px;font-weight:bold}
+.pill{border-radius:20px;padding:6px 10px;font-size:11px;background:#27364c}
+button{border:0;border-radius:10px;padding:13px 15px;font-weight:bold;cursor:pointer}
+.primary{background:#f5bd45;color:#111827;width:100%}
+.secondary{background:#26364e;color:white;width:100%}
+button:disabled{opacity:.5}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.trade{background:#0a1220;border:1px solid #26344b;padding:13px;border-radius:11px;margin:10px 0}
+.trade-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.targets{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+.target{background:#17243a;border-radius:8px;padding:9px 5px;text-align:center}
+.target small{display:block;color:#91a0b7;font-size:10px}
+.target strong{display:block;font-size:12px;margin-top:6px}
+.status-line{color:#91a0b7;font-size:12px;line-height:1.7}
+.history-item{border-bottom:1px solid #26344b;padding:11px 0;font-size:12px}
+.history-item:last-child{border:0}
+.footer{text-align:center;color:#62718a;font-size:11px;padding:20px}
+@media(max-width:400px){
+ body{padding:10px}
+ .grid{gap:7px}
+ .stat{padding:10px}
+ .stat strong{font-size:13px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+<h1>🔥 GOLD SHARP ENTRY V3</h1>
+<div class="subtitle">XAU/USD • AUTOMATED MARKET SCANNER</div>
+</header>
+
+<div class="card">
+<div class="section-title">SERVER STATUS</div>
+<div class="grid">
+<div class="stat"><small>SERVER</small><strong id="serverStatus" class="wait">CONNECTING...</strong></div>
+<div class="stat"><small>GOLD PRICE</small><strong id="price">--</strong></div>
+<div class="stat"><small>LAST SCAN</small><strong id="lastScan">--</strong></div>
+<div class="stat"><small>NEXT SCAN</small><strong id="nextScan">--</strong></div>
+</div>
+<p class="status-line" id="serverError"></p>
+</div>
+
+<div class="card">
+<div class="section-title">NORMAL TRADE SIGNAL</div>
+<div class="signal-heading">
+<div class="signal-type wait" id="normalType">WAIT</div>
+<div class="pill" id="normalConfidence">0% SCORE</div>
+</div>
+<p class="status-line" id="normalReason">Waiting for confirmed setup.</p>
+<div class="grid">
+<div class="stat"><small>ENTRY</small><strong id="normalEntry">--</strong></div>
+<div class="stat"><small>STOP LOSS</small><strong id="normalSL">--</strong></div>
+</div>
+<div class="targets">
+<div class="target"><small>TP1</small><strong id="normalTP1">--</strong></div>
+<div class="target"><small>TP2</small><strong id="normalTP2">--</strong></div>
+<div class="target"><small>TP3</small><strong id="normalTP3">--</strong></div>
+</div>
+</div>
+
+<div class="card">
+<div class="section-title">SWING TRADE SIGNAL</div>
+<div class="signal-heading">
+<div class="signal-type wait" id="swingType">WAIT</div>
+<div class="pill" id="swingConfidence">0% SCORE</div>
+</div>
+<p class="status-line" id="swingReason">Waiting for confirmed swing setup.</p>
+<div class="grid">
+<div class="stat"><small>ENTRY</small><strong id="swingEntry">--</strong></div>
+<div class="stat"><small>STOP LOSS</small><strong id="swingSL">--</strong></div>
+</div>
+<div class="targets">
+<div class="target"><small>TP1</small><strong id="swingTP1">--</strong></div>
+<div class="target"><small>TP2</small><strong id="swingTP2">--</strong></div>
+<div class="target"><small>TP3</small><strong id="swingTP3">--</strong></div>
+</div>
+</div>
+
+<div class="card">
+<div class="section-title">MARKET ANALYSIS</div>
+<div class="grid">
+<div class="stat"><small>H1 TREND</small><strong id="h1Trend">--</strong></div>
+<div class="stat"><small>M15 CONFIRMATION</small><strong id="m15Trend">--</strong></div>
+<div class="stat"><small>M5 TRIGGER</small><strong id="m5Trigger">--</strong></div>
+<div class="stat"><small>RSI</small><strong id="rsi">--</strong></div>
+<div class="stat"><small>LIQUIDITY SWEEP</small><strong id="liquidity">--</strong></div>
+<div class="stat"><small>FAIR VALUE GAP</small><strong id="fvg">--</strong></div>
+<div class="stat"><small>BUY SCORE</small><strong id="buyScore">--</strong></div>
+<div class="stat"><small>SELL SCORE</small><strong id="sellScore">--</strong></div>
+</div>
+</div>
+
+<div class="card">
+<div class="section-title">ACTIVE TRADES & TARGET PROGRESS</div>
+<div id="activeTrades" class="status-line">Loading trades...</div>
+</div>
+
+<div class="card">
+<div class="section-title">CONTROLS</div>
+<div class="buttons">
+<button class="primary" id="scanButton" onclick="runScan()">SCAN NOW</button>
+<button class="secondary" onclick="enableNotifications()">ENABLE NOTIFICATIONS</button>
+</div>
+<p class="status-line" id="notificationStatus"></p>
+</div>
+
+<div class="card">
+<div class="section-title">TRADE HISTORY</div>
+<div id="history">Loading history...</div>
+</div>
+
+<div class="footer">
+GOLD SHARP ENTRY V3<br>
+Five-minute scanning • Weekday scanning
+</div>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function formatPrice(value){
+if(value===null||value===undefined||value==="")return "--";
+const number=Number(value);
+return Number.isFinite(number)?number.toFixed(2):"--";
+}
+
+function formatTime(value){
+if(!value)return "--";
+const date=new Date(value);
+if(Number.isNaN(date.getTime()))return "--";
+return date.toLocaleString("en-UG",{
+timeZone:"Africa/Kampala",
+dateStyle:"short",
+timeStyle:"short"
+});
+}
+
+function setValue(id,value){
+$(id).textContent=value===null||value===undefined?"--":value;
+}
+
+function colorSignal(element,value){
+element.className="signal-type "+
+(value==="BUY"?"buy":value==="SELL"?"sell":"wait");
+}
+
+function renderSetup(prefix,setup){
+if(!setup)return;
+
+const type=setup.type||"WAIT";
+const typeElement=$(prefix+"Type");
+
+typeElement.textContent=type;
+colorSignal(typeElement,type);
+
+setValue(prefix+"Confidence",(setup.confidence||0)+"% SCORE");
+setValue(prefix+"Reason",setup.reason||"No confirmed setup.");
+setValue(prefix+"Entry",formatPrice(setup.entry));
+setValue(prefix+"SL",formatPrice(setup.sl));
+setValue(prefix+"TP1",formatPrice(setup.tp1));
+setValue(prefix+"TP2",formatPrice(setup.tp2));
+setValue(prefix+"TP3",formatPrice(setup.tp3));
+}
+
+function renderAnalysis(data){
+if(!data)return;
+setValue("h1Trend",data.h1Trend);
+setValue("m15Trend",data.m15Trend);
+setValue("m5Trigger",data.m5Trigger);
+setValue("rsi",data.rsi);
+setValue("liquidity",data.liquiditySweep);
+setValue("fvg",data.fvg);
+setValue("buyScore",data.buyScore);
+setValue("sellScore",data.sellScore);
+}
+
+async function loadStatus(){
+try{
+const response=await fetch("/api/status",{cache:"no-store"});
+if(!response.ok)throw new Error("Server returned "+response.status);
+
+const data=await response.json();
+
+$("serverStatus").textContent=data.online?"ONLINE":"OFFLINE";
+$("serverStatus").className=data.online?"good":"error";
+
+setValue("price",formatPrice(data.market?.price));
+setValue("lastScan",formatTime(data.lastScanAt));
+setValue("nextScan",formatTime(data.nextScanAt));
+
+if(data.signals){
+renderSetup("normal",data.signals.normal);
+renderSetup("swing",data.signals.swing);
+}else{
+renderSetup("normal",data.signal);
+}
+
+renderAnalysis(data.analysis);
+$("serverError").textContent=data.lastError?"Scanner error: "+data.lastError:"";
+renderActiveTrades(data.activeTrades||[]);
+
+}catch(error){
+$("serverStatus").textContent="OFFLINE";
+$("serverStatus").className="error";
+$("serverError").textContent=error.message;
+}
+}
+
+function renderActiveTrades(trades){
+const box=$("activeTrades");
+
+if(!trades.length){
+box.textContent="No active trades currently.";
+return;
+}
+
+box.innerHTML="";
+
+trades.forEach(trade=>{
+const item=document.createElement("div");
+item.className="trade";
+
+const heading=document.createElement("div");
+heading.className="trade-top";
+
+const name=document.createElement("strong");
+name.textContent=trade.tradeType+" "+trade.type;
+name.className=trade.type==="BUY"?"buy":"sell";
+
+const status=document.createElement("span");
+status.className="pill";
+status.textContent=trade.status||"ACTIVE";
+
+heading.append(name,status);
+
+const details=document.createElement("p");
+details.className="status-line";
+details.textContent="Entry: "+formatPrice(trade.entry)+" | SL: "+formatPrice(trade.sl);
+
+const targets=document.createElement("div");
+targets.className="targets";
+
+[
+["TP1",trade.tp1,trade.tp1Status],
+["TP2",trade.tp2,trade.tp2Status],
+["TP3",trade.tp3,trade.tp3Status]
+].forEach(target=>{
+const cell=document.createElement("div");
+cell.className="target";
+
+const small=document.createElement("small");
+small.textContent=target[0];
+
+const strong=document.createElement("strong");
+strong.textContent=formatPrice(target[1])+" · "+(target[2]||"WAITING");
+
+if((target[2]||"").includes("HIT"))strong.className="good";
+
+cell.append(small,strong);
+targets.appendChild(cell);
+});
+
+item.append(heading,details,targets);
+box.appendChild(item);
+});
+}
+
+async function loadHistory(){
+try{
+const response=await fetch("/api/history",{cache:"no-store"});
+if(!response.ok)throw new Error("History unavailable");
+
+const records=await response.json();
+const box=$("history");
+box.innerHTML="";
+
+if(!Array.isArray(records)||!records.length){
+box.textContent="No trade history yet.";
+return;
+}
+
+records.slice(0,30).forEach(trade=>{
+const item=document.createElement("div");
+item.className="history-item";
+
+const title=document.createElement("strong");
+title.textContent=(trade.tradeType||"NORMAL")+" "+(trade.type||"TRADE");
+title.className=trade.type==="BUY"?"buy":"sell";
+
+const details=document.createElement("div");
+details.className="status-line";
+details.textContent=formatTime(trade.time)+
+" | Entry: "+formatPrice(trade.entry)+
+" | Score: "+(trade.confidence??"--")+"%";
+
+const outcome=document.createElement("div");
+outcome.className="status-line";
+outcome.textContent=trade.exitReason||
+("TP1: "+(trade.tp1Status||"WAITING")+
+" | TP2: "+(trade.tp2Status||"WAITING")+
+" | TP3: "+(trade.tp3Status||"WAITING"));
+
+item.append(title,details,outcome);
+box.appendChild(item);
+});
+
+}catch(error){
+$("history").textContent=error.message;
+}
+}
+
+async function runScan(){
+const button=$("scanButton");
+button.disabled=true;
+button.textContent="SCANNING...";
+
+try{
+const response=await fetch("/api/scan",{method:"POST"});
+const result=await response.json();
+
+if(!response.ok||!result.success){
+throw new Error(result.error||"Scan failed");
+}
+
+await refreshAll();
+}catch(error){
+alert("Scan error: "+error.message);
+}finally{
+button.disabled=false;
+button.textContent="SCAN NOW";
+}
+}
+
+function urlBase64ToUint8Array(base64String){
+const padding="=".repeat((4-base64String.length%4)%4);
+const base64=(base64String+padding).replace(/-/g,"+").replace(/_/g,"/");
+const raw=atob(base64);
+return Uint8Array.from([...raw].map(char=>char.charCodeAt(0)));
+}
+
+async function enableNotifications(){
+const status=$("notificationStatus");
+
+try{
+if(!("serviceWorker" in navigator)||!("PushManager" in window)){
+throw new Error("Push notifications are not supported by this browser.");
+}
+
+const permission=await Notification.requestPermission();
+if(permission!=="granted")throw new Error("Notification permission was not granted.");
+
+const keyResponse=await fetch("/api/vapid-public-key");
+const keyData=await keyResponse.json();
+
+if(!keyData.publicKey)throw new Error("Push notification keys are missing on the server.");
+
+const registration=await navigator.serviceWorker.register("/service-worker.js");
+
+let subscription=await registration.pushManager.getSubscription();
+
+if(!subscription){
+subscription=await registration.pushManager.subscribe({
+userVisibleOnly:true,
+applicationServerKey:urlBase64ToUint8Array(keyData.publicKey)
+});
+}
+
+const response=await fetch("/api/subscribe",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(subscription)
+});
+
+if(!response.ok)throw new Error("Could not save notification subscription.");
+
+status.textContent="Notifications enabled successfully.";
+status.className="good";
+
+const test=await fetch("/api/test-notification",{method:"POST"});
+const testData=await test.json();
+
+if(!test.ok)throw new Error(testData.error||"Test notification failed.");
+
+}catch(error){
+status.textContent=error.message;
+status.className="error";
+}
+}
+
+async function refreshAll(){
+await loadStatus();
+await loadHistory();
+}
+
+if("serviceWorker" in navigator){
+navigator.serviceWorker.register("/service-worker.js").catch(()=>{});
+}
+
+refreshAll();
+setInterval(refreshAll,30000);
+</script>
+
+</body>
+</html>
